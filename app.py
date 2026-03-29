@@ -4,9 +4,22 @@ from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize, sent_tokenize
 import heapq
 
-nltk.download('punkt')
-nltk.download('punkt_tab')
-nltk.download('stopwords')
+import nltk
+
+try:
+    nltk.data.find('tokenizers/punkt')
+except LookupError:
+    nltk.download('punkt')
+
+try:
+    nltk.data.find('tokenizers/punkt_tab')
+except LookupError:
+    nltk.download('punkt_tab')
+
+try:
+    nltk.data.find('corpora/stopwords')
+except LookupError:
+    nltk.download('stopwords')
 
 app = Flask(__name__)
 
@@ -23,8 +36,8 @@ def summarize_text(text):
                 word_fre[word] = 1
             else:
                 word_fre[word] += 1
-        
-            sentence_scores = {}
+
+    sentence_scores = {}
 
     for sentence in sentances:
         for word in word_tokenize(sentence.lower()):
@@ -33,7 +46,7 @@ def summarize_text(text):
                     sentence_scores[sentence] = word_fre[word]
                 else:
                     sentence_scores[sentence] += word_fre[word]
-    
+
     best_sentences = heapq.nlargest(2, sentence_scores, key=sentence_scores.get)
     summary = " ".join(best_sentences)
 
@@ -49,4 +62,4 @@ def index():
     return render_template('index.html', summary=summary)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=10000)
